@@ -10,11 +10,34 @@ import Dishdetail from './DishdetailComponent';
 import About from './AboutComponent';
 import Contact from './ContactComponent';
 import { connect } from 'react-redux';
-import { fetchLeaders } from '../redux/ActionCreators';
+import { fetchLeaders, fetchDishes, fetchComments, fetchPromos } from '../redux/ActionCreators';
+import { baseUrl } from '../shared/baseUrl';
+import Reservation from './ReservationComponent';
 
 const mapDispatchToProps = (dispatch) => ({
-  fetchLeaders: () => dispatch(fetchLeaders())
+  fetchLeaders: () => dispatch(fetchLeaders()),
+  fetchDishes: () => dispatch(fetchDishes()),
+  fetchComments: () => dispatch(fetchComments()),
+  fetchPromos: () => dispatch(fetchPromos())
 });
+
+function ReservationNavigatorScreen() {
+  const ReservationNavigator = createStackNavigator();
+  return (
+    <ReservationNavigator.Navigator initialRouteName='Reservation'
+      screenOptions={{
+        headerStyle: { backgroundColor: '#7cc' },
+        headerTintColor: '#fff',
+        headerTitleStyle: { color: '#fff' }
+      }}>
+      <ReservationNavigator.Screen name='Reservation' component={Reservation}
+        options={({ navigation }) => ({
+          headerTitle: 'Reserve Table',
+          headerLeft: () => (<Icon name='menu' size={36} color='#fff' onPress={() => navigation.toggleDrawer()} />)
+        })} />
+    </ReservationNavigator.Navigator>
+  );
+}
 
 function MenuNavigatorScreen() {
     const MenuNavigator = createStackNavigator();
@@ -101,7 +124,7 @@ function CustomDrawerContent(props) {
       <DrawerContentScrollView {...props}>
         <View style={{ backgroundColor: '#7cc', height: 80, alignItems: 'center', flexDirection: 'row' }}>
           <View style={{ flex: 1 }}>
-            <Image source={require('./images/hhaoz.jpeg')} style={{ margin: 10, width: 80, height: 60 }} />
+            <Image source={{uri: baseUrl + 'images/logo.png'}} style={{ margin: 10, width: 80, height: 60 }} />
           </View>
           <View style={{ flex: 2 }}>
             <Text style={{ color: '#fff', fontSize: 22, fontWeight: 'bold' }}>HaoTTTTT</Text>
@@ -139,6 +162,11 @@ function MainNavigatorScreen() {
                 title: 'Contact Us', headerShown: false,
                 drawerIcon: ({ focused, size }) => (<Icon name='contacts' size={size} color={focused ? '#7cc' : '#ccc'} />)
                 }} />
+            <MainNavigator.Screen name='ReservationScreen' component={ReservationNavigatorScreen}
+                options={{
+                    title: 'Reserve Table', headerShown: false,
+                    drawerIcon: ({ focused, size }) => (<Icon name='cutlery' type='font-awesome' size={size} color={focused ? '#7cc' : '#ccc'} />)
+                }} />
         </MainNavigator.Navigator>
     );
 }
@@ -154,8 +182,10 @@ class Main extends Component {
     }
 
     componentDidMount() {
-        // redux
         this.props.fetchLeaders();
+        this.props.fetchDishes();
+        this.props.fetchComments();
+        this.props.fetchPromos();
     }
 }
 export default connect(null, mapDispatchToProps)(Main);

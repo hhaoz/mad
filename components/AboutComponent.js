@@ -3,6 +3,7 @@ import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { ScrollView } from 'react-native-virtualized-view';
 import { Card, ListItem, Avatar } from 'react-native-elements';
 import { baseUrl } from '../shared/baseUrl';
+import Loading from './LoadingComponent';
 // redux
 import { connect } from 'react-redux';
 
@@ -28,19 +29,21 @@ function History() {
 
 const mapStateToProps = (state) => {
   return {
-    leaders: state.leaders
-  }
+    leaders: state.leaders,
+  };
 };
 
-class About extends Component {
-  constructor(props) {
-    super(props);
-  }
-
-  renderLeader = ({ item }) => (
-    <ListItem containerStyle={{ paddingVertical: 8, paddingHorizontal: 4, borderBottomWidth: 0 }}>
+class RenderLeadership extends Component {
+  renderLeaderItem = ({ item }) => (
+    <ListItem
+      containerStyle={{
+        paddingVertical: 8,
+        paddingHorizontal: 4,
+        borderBottomWidth: 0,
+      }}
+    >
       <View style={styles.row}>
-      <Avatar rounded source={{ uri: baseUrl + item.image }} />
+        <Avatar rounded source={{ uri: baseUrl + item.image }} />
         <ListItem.Content style={styles.content}>
           <ListItem.Title style={styles.itemTitle}>{item.name}</ListItem.Title>
           <ListItem.Subtitle style={styles.itemSubtitle}>
@@ -50,22 +53,58 @@ class About extends Component {
       </View>
     </ListItem>
   );
-  
+
+  render() {
+    const { isLoading, errMess, leaders } = this.props;
+
+    if (isLoading) {
+      return (
+        <Card containerStyle={[styles.card, styles.cardBottom]}>
+          <Card.Title style={styles.cardTitle}>Corporate Leadership</Card.Title>
+          <Card.Divider />
+          <Loading />
+        </Card>
+      );
+    }
+
+    if (errMess) {
+      return (
+        <Card containerStyle={[styles.card, styles.cardBottom]}>
+          <Card.Title style={styles.cardTitle}>Corporate Leadership</Card.Title>
+          <Card.Divider />
+          <Text>{errMess}</Text>
+        </Card>
+      );
+    }
+
+    return (
+      <Card containerStyle={[styles.card, styles.cardBottom]}>
+        <Card.Title style={styles.cardTitle}>Corporate Leadership</Card.Title>
+        <Card.Divider />
+        <FlatList
+          data={leaders}
+          renderItem={this.renderLeaderItem}
+          keyExtractor={(item) => item.id.toString()}
+        />
+      </Card>
+    );
+  }
+}
+
+class About extends Component {
+  constructor(props) {
+    super(props);
+  }
 
   render() {
     return (
       <ScrollView contentContainerStyle={styles.scrollBody}>
         <History />
-
-        <Card containerStyle={[styles.card, styles.cardBottom]}>
-          <Card.Title style={styles.cardTitle}>Corporate Leadership</Card.Title>
-          <Card.Divider />
-            <FlatList
-              data={this.props.leaders.leaders}
-              renderItem={this.renderLeader}
-              keyExtractor={(item) => item.id.toString()}
-            />
-        </Card>
+        <RenderLeadership
+          leaders={this.props.leaders.leaders}
+          isLoading={this.props.leaders.isLoading}
+          errMess={this.props.leaders.errMess}
+        />
       </ScrollView>
     );
   }
