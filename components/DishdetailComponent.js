@@ -1,11 +1,12 @@
 import React, { Component } from 'react';
-import { View, Text, FlatList } from 'react-native';
+import { View, Text, FlatList, PanResponder, Alert } from 'react-native';
 import { Card, Image, Icon, Rating, Input, Button } from 'react-native-elements';
 import { Modal } from 'react-native';
 import { baseUrl } from '../shared/baseUrl';
 import { ScrollView } from 'react-native-virtualized-view';
 
 import { postFavorite, postComment } from '../redux/ActionCreators';
+import * as Animatable from 'react-native-animatable';
 
 // redux
 import { connect } from 'react-redux';
@@ -24,10 +25,32 @@ const mapDispatchToProps = (dispatch) => ({
 
 class RenderDish extends Component {
   render() {
+    // gesture
+    const recognizeDrag = ({ moveX, moveY, dx, dy }) => {
+      if (dx < -200) return 1; // right to left
+      return 0;
+    };
+    const panResponder = PanResponder.create({
+      onStartShouldSetPanResponder: (e, gestureState) => { return true; },
+      onPanResponderEnd: (e, gestureState) => {
+        if (recognizeDrag(gestureState) === 1) {
+          Alert.alert(
+            'Add Favorite',
+            'Are you sure you wish to add ' + dish.name + ' to favorite?',
+            [
+              { text: 'Cancel', onPress: () => { /* nothing */ } },
+              { text: 'OK', onPress: () => { this.props.favorite ? alert('Already favorite') : this.props.onPressFavorite() } },
+            ]
+          );
+        }
+        return true;
+      }
+    });
+    
     const dish = this.props.dish;
     if (dish != null) {
       return (
-        <Card>
+        <Card {...panResponder.panHandlers}>
             <Image source={{ uri: baseUrl + dish.image }}  style={{ width: '100%', height: 100, flexGrow: 1, alignItems: 'center', justifyContent: 'center'}}>
             <Card.FeaturedTitle>{dish.name}</Card.FeaturedTitle>
           </Image>
@@ -91,6 +114,13 @@ class Dishdetail extends Component {
     this.handleComment = this.handleComment.bind(this);
     this.resetForm = this.resetForm.bind(this);
     this.markFavorite = this.markFavorite.bind(this);
+    // Flag để track xem đã chạy animation chưa (không dùng state để tránh re-render)
+    this.hasAnimated = false;
+  }
+
+  componentDidMount() {
+    // Đánh dấu đã chạy animation sau khi mount
+    this.hasAnimated = true;
   }
 
   toggleModal() {
@@ -135,12 +165,22 @@ class Dishdetail extends Component {
     return (
       <View style={{ flex: 1 }}>
         <ScrollView>
-          <RenderDish 
-            dish={dish} 
-            favorite={favorite} 
-            onPressFavorite={() => this.markFavorite(dishId)}
-            onPressComment={this.toggleModal} />
-          <RenderComments comments={comments} />
+          <Animatable.View 
+            animation={this.hasAnimated ? undefined : 'fadeInDown'} 
+            duration={2000} 
+            delay={1000}>
+            <RenderDish 
+              dish={dish} 
+              favorite={favorite} 
+              onPressFavorite={() => this.markFavorite(dishId)}
+              onPressComment={this.toggleModal} />
+          </Animatable.View>
+          <Animatable.View 
+            animation={this.hasAnimated ? undefined : 'fadeInUp'} 
+            duration={2000} 
+            delay={1000}>
+            <RenderComments comments={comments} />
+          </Animatable.View>
         </ScrollView>
         <Modal
           animationType={'slide'}

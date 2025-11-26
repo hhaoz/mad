@@ -4,6 +4,7 @@ import { ListItem, Avatar } from 'react-native-elements';
 import { baseUrl } from '../shared/baseUrl';
 import { connect } from 'react-redux';
 import Loading from './LoadingComponent';
+import * as Animatable from 'react-native-animatable';
 
 const mapStateToProps = (state) => {
   return {
@@ -34,7 +35,8 @@ class Menu extends Component {
     renderMenuItem(item, index) {
         const { navigate } = this.props.navigation;
         return (
-            <ListItem key={index} onPress={() => navigate('Dishdetail', { dishId: item.id })}>
+            <Animatable.View animation='fadeInDown' duration={2000} delay={1000}>
+                <ListItem key={index} onPress={() => navigate('Dishdetail', { dishId: item.id })}>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Avatar source={{uri: baseUrl + item.image}} />
                     <ListItem.Content style={{ marginLeft: 10 }}>
@@ -43,6 +45,7 @@ class Menu extends Component {
                     </ListItem.Content>
                 </View>
             </ListItem>
+            </Animatable.View>
         );
     }
 

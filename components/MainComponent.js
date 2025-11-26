@@ -13,6 +13,7 @@ import { connect } from 'react-redux';
 import { fetchLeaders, fetchDishes, fetchComments, fetchPromos } from '../redux/ActionCreators';
 import { baseUrl } from '../shared/baseUrl';
 import Reservation from './ReservationComponent';
+import Favorites from './FavoriteComponent';
 
 const mapDispatchToProps = (dispatch) => ({
   fetchLeaders: () => dispatch(fetchLeaders()),
@@ -20,6 +21,26 @@ const mapDispatchToProps = (dispatch) => ({
   fetchComments: () => dispatch(fetchComments()),
   fetchPromos: () => dispatch(fetchPromos())
 });
+
+function FavoritesNavigatorScreen() {
+    const FavoritesNavigator = createStackNavigator();
+    return (
+      <FavoritesNavigator.Navigator initialRouteName='Favorites'
+        screenOptions={{
+          headerStyle: { backgroundColor: '#7cc' },
+          headerTintColor: '#fff',
+          headerTitleStyle: { color: '#fff' }
+        }}>
+        <FavoritesNavigator.Screen name='Favorites' component={Favorites}
+          options={({ navigation }) => ({
+            headerTitle: 'My Favorites',
+            headerLeft: () => (<Icon name='menu' size={36} color='#fff' onPress={() => navigation.toggleDrawer()} />)
+          })} />
+        <FavoritesNavigator.Screen name='Dishdetail' component={Dishdetail}
+          options={{ headerTitle: 'Dish Detail' }} />
+      </FavoritesNavigator.Navigator>
+    );
+  }
 
 function ReservationNavigatorScreen() {
   const ReservationNavigator = createStackNavigator();
@@ -156,6 +177,11 @@ function MainNavigatorScreen() {
                 options={{
                 title: 'Menu', headerShown: false,
                 drawerIcon: ({ focused, size }) => (<Icon name='menu' size={size} color={focused ? '#7cc' : '#ccc'} />)
+                }} />
+            <MainNavigator.Screen name='FavoritesScreen' component={FavoritesNavigatorScreen}
+                options={{
+                title: 'My Favorites', headerShown: false,
+                drawerIcon: ({ focused, size }) => (<Icon name='heart' type='font-awesome' size={size} color={focused ? '#7cc' : '#ccc'} />)
                 }} />
             <MainNavigator.Screen name='ContactScreen' component={ContactNavigatorScreen}
                 options={{
