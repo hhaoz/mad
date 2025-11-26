@@ -69,6 +69,25 @@ const addComments = (comments) => ({
   type: ActionTypes.ADD_COMMENTS,
   payload: comments
 });
+
+// post comment
+export const postComment = (dishId, rating, author, comment) => (dispatch) => {
+  const newComment = {
+    dishId: dishId,
+    rating: rating,
+    author: author,
+    comment: comment,
+    date: new Date().toISOString()
+  };
+  setTimeout(() => {
+    dispatch(addComment(newComment));
+  }, 1000);
+};
+
+const addComment = (comment) => ({
+  type: ActionTypes.ADD_COMMENT,
+  payload: comment
+});
   
 // promotions
 export const fetchPromos = () => (dispatch) => {
